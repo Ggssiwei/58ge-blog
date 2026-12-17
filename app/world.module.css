@@ -1,0 +1,548 @@
+/* Only the map uses the full viewport. Keep the blog shell on article routes. */
+section:has(.world) > :is(header, footer) {
+  display: none;
+}
+.world {
+  --ink: #11172a;
+  --cream: #fffae8;
+  --panel: #202841;
+  --frame: #748199;
+  --gap: clamp(16px, 3.5vmin, 48px);
+  --size: min(19dvh, 13vw);
+  --unit: clamp(14px, 2.05vmin, 26px);
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  color: var(--cream);
+  background: #8cc957 url('../public/static/world/forest.webp') center/100% 100% no-repeat;
+  font-size: var(--unit);
+}
+.world button,
+.gate {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.world button:focus-visible,
+.world a:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 5px;
+}
+.terrain,
+.motes {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.world .terrain {
+  cursor: crosshair;
+  box-shadow: inset 0 0 10vmax #0b292833;
+}
+.motes,
+.hero,
+.destination,
+.hints,
+.profile,
+.magic {
+  pointer-events: none;
+}
+.motes i,
+.magic i {
+  position: absolute;
+  background: #fffab4;
+  width: 0.26em;
+  height: 0.26em;
+  box-shadow: 0 0 0.45em 0.15em #fff782;
+  animation: float 4s linear infinite;
+  opacity: 0;
+}
+@keyframes float {
+  0% {
+    transform: translate(0, 0);
+  }
+  35%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(1.3em, -5em);
+  }
+}
+
+/* The anchor's left/top is the center of the threshold in map coordinates. */
+.gate {
+  position: absolute;
+  width: var(--size);
+  height: var(--size);
+  transform: translate(-50%, -100%);
+  display: block;
+  color: var(--cream);
+  filter: drop-shadow(0 0.2em 0.06em #18241255);
+}
+.gate:nth-child(1),
+.gate:nth-child(2) {
+  top: 37%;
+}
+.gate:nth-child(3),
+.gate:nth-child(4) {
+  top: 79%;
+}
+.gate:nth-child(odd) {
+  left: 26%;
+}
+.gate:nth-child(even) {
+  left: 74%;
+}
+.gate::before,
+.hero::before {
+  content: '';
+  position: absolute;
+  bottom: -4%;
+  width: 110%;
+  left: -5%;
+  height: 17%;
+  background: #22321a73;
+  border-radius: 50%;
+}
+.arch,
+.magic {
+  position: absolute;
+  inset: 0;
+}
+.arch {
+  background: url('../public/static/world/portal.webp') center/contain no-repeat;
+  filter: hue-rotate(var(--hue));
+  transition: filter 0.18s;
+}
+/* Rotate only the whirlpool, feathering the edge into the stationary arch. */
+@media (prefers-reduced-motion: no-preference) {
+  .arch::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: inherit;
+    mask-image: radial-gradient(circle at 50% 54%, black 12%, transparent 28%);
+    transform-origin: 50% 54%;
+    animation: swirl 7s linear infinite;
+  }
+  .gate:nth-child(even) .arch::before {
+    animation-delay: -3s;
+  }
+}
+@keyframes swirl {
+  to {
+    transform: rotate(1turn);
+  }
+}
+.magic::before {
+  content: '';
+  position: absolute;
+  inset: 22% 22% 15%;
+  border-radius: 48% 48% 8% 8%;
+  box-shadow:
+    inset 0 0 1.1em 0.3em var(--accent),
+    0 0 1em var(--accent);
+  animation: pulse 2.4s ease-in-out infinite alternate;
+  mix-blend-mode: screen;
+}
+.magic i {
+  left: 20%;
+  bottom: 12%;
+  background: white;
+  box-shadow: 0 0 0.3em 0.12em var(--accent);
+  animation-duration: 2.4s;
+}
+.magic i:nth-child(2) {
+  left: 65%;
+  animation-delay: -1.65s;
+}
+.magic i:nth-child(3) {
+  left: 39%;
+  bottom: 28%;
+  animation-delay: -0.68s;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.1;
+  }
+  to {
+    opacity: 0.65;
+  }
+}
+.label,
+.profile,
+.tools button,
+.hints,
+.help {
+  background: var(--panel);
+  border: solid 3px var(--ink);
+  box-shadow:
+    inset 0 0 0 2px var(--frame),
+    inset 0 -6px #13192d,
+    0 4px 0 #0c1022,
+    0 6px 0 #15202e52;
+  border-radius: 8px;
+}
+.label {
+  --frame: var(--accent);
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  left: 50%;
+  bottom: calc(100% + 0.7em);
+  transform: translateX(-50%);
+  transition: transform 0.18s;
+  padding: 0.42em 0.72em 0.46em;
+  gap: 0.5em;
+  text-shadow: 0 2px #000;
+  white-space: nowrap;
+}
+.label::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  width: 0.78em;
+  height: 0.78em;
+  background: var(--ink);
+  transform: translateY(-19%) rotate(45deg);
+  box-shadow:
+    inset -2px -2px var(--accent),
+    2px 2px var(--ink);
+}
+.label svg:first-child {
+  font-size: 1.1em;
+  color: var(--accent);
+}
+.label svg:last-child,
+.profile h1 svg {
+  filter: drop-shadow(0 2px #0b0f21);
+  transform: translateY(0.065em);
+}
+.gate:is(:hover, :focus-visible) .label {
+  transform: translate(-50%, -0.25em);
+  background: #303d59;
+}
+.gate:is(:hover, :focus-visible) .arch {
+  filter: hue-rotate(var(--hue)) brightness(1.22) drop-shadow(0 0 0.5em var(--accent));
+}
+
+/* The player's origin is between the shoes. */
+.hero {
+  position: absolute;
+  top: 56.5%;
+  left: 50%;
+  height: calc(var(--size) * 0.75);
+  aspect-ratio: 256/307;
+  transform: translate(-50%, -100%);
+}
+.hero::before {
+  width: 76%;
+  left: 12%;
+  bottom: -3%;
+  height: 12%;
+}
+.pointer {
+  display: block;
+  position: absolute;
+  left: 50%;
+  bottom: 101%;
+  color: #ffe352;
+  font-size: 1.45em;
+  transform: translateX(-50%);
+  filter: drop-shadow(0 2px #321c10);
+  animation: bob 0.8s steps(4) infinite alternate;
+}
+.pointer svg {
+  stroke: #452710;
+  stroke-width: 1.2px;
+  stroke-linejoin: round;
+}
+@keyframes bob {
+  to {
+    translate: 0 -0.22em;
+  }
+}
+.sprite,
+.sprite i {
+  position: absolute;
+  inset: 0;
+}
+.sprite i {
+  background: url('../public/static/world/player.webp') center/contain no-repeat;
+}
+.hero[data-facing='left'] .sprite {
+  transform: scaleX(-1);
+}
+.sprite i:first-child {
+  clip-path: inset(0 0 23% 0);
+}
+.sprite i:nth-child(2) {
+  clip-path: inset(76% 55% 0 0);
+}
+.sprite i:last-child {
+  clip-path: inset(76% 0 0 45%);
+}
+.hero[data-walking='true'] .sprite {
+  animation: stride 0.18s steps(3) infinite;
+}
+.hero[data-walking='true'] i:nth-child(n + 2) {
+  animation: foot 0.36s steps(3) infinite;
+}
+.hero[data-walking='true'] i:last-child {
+  animation-delay: -0.18s;
+}
+@keyframes stride {
+  50% {
+    translate: 0 -4%;
+  }
+}
+@keyframes foot {
+  25% {
+    translate: 0 -6%;
+  }
+  50%,
+  100% {
+    translate: 0 0;
+  }
+}
+.hero[data-entering='true'] {
+  animation: warp 0.3s ease-in forwards;
+}
+@keyframes warp {
+  to {
+    opacity: 0;
+    transform: translate(-50%, -113%) scale(0.15);
+    filter: brightness(3);
+  }
+}
+.destination {
+  position: absolute;
+  width: 1.8em;
+  height: 0.85em;
+  border: 3px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px #46733688;
+  transform: translate(-50%, -50%);
+  animation: pulse 0.45s infinite alternate;
+}
+
+.profile,
+.tools,
+.hints,
+.health,
+.keys,
+.hints span {
+  display: flex;
+  align-items: center;
+}
+.profile,
+.tools,
+.hints {
+  position: absolute;
+}
+.profile,
+.tools {
+  top: var(--gap);
+}
+.profile {
+  left: var(--gap);
+  gap: 0.72em;
+  padding: 0.52em 1em 0.6em 0.55em;
+}
+.portrait {
+  width: 3.25em;
+  aspect-ratio: 1;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: #ffd887 url('../public/static/world/player.webp') center top/150% auto no-repeat;
+  box-shadow: inset 0 0 0 2px #fff9c860;
+}
+.profile h1 {
+  font-size: 1.16em;
+  color: #fffaea;
+}
+.health {
+  margin-top: 0.43em;
+  gap: 0.19em;
+  color: #ff525c;
+}
+.health svg {
+  filter: drop-shadow(0 2px #7e2041);
+}
+.health span {
+  margin-left: auto;
+  font: bold 0.83em monospace;
+  color: #ffda73;
+}
+.tools {
+  right: var(--gap);
+  gap: 0.58em;
+}
+.tools button {
+  display: grid;
+  place-items: center;
+  width: 2.22em;
+  aspect-ratio: 1;
+  font-size: 1.25em;
+}
+.tools button:hover,
+.help button:hover {
+  background: #374667;
+  color: #ffe695;
+}
+.tools button:active {
+  transform: translateY(3px);
+}
+.hints {
+  bottom: var(--gap);
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.95em 1.4em 1.06em;
+  white-space: nowrap;
+  font-size: 0.85em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: #181f36f5;
+}
+.hints span {
+  gap: 0.55em;
+}
+.hints span + span {
+  border-left: 2px solid #56617a;
+  margin-left: 1.3em;
+  padding-left: 1.3em;
+}
+.hints svg {
+  font-size: 1.38em;
+  color: #ffdc7a;
+}
+.hints .keys {
+  gap: 0.24em;
+}
+.keys b {
+  margin: 0 0.32em;
+  color: #aab3c3;
+}
+.keys kbd {
+  width: 1.53em;
+  text-align: center;
+  background: #fff5df;
+  border-radius: 3px;
+  box-shadow: 0 3px #aca6a5;
+  color: var(--panel);
+  font: 900 1em/1.38 monospace;
+  margin-bottom: 3px;
+}
+.keys kbd:last-child {
+  margin-right: 0.47em;
+}
+.help {
+  color: var(--cream);
+  margin: auto;
+  padding: 1.6em;
+  width: min(90vw, 28em);
+  line-height: 1.75;
+}
+.help::backdrop {
+  background: #060e22a6;
+}
+.help h2 {
+  font-weight: bold;
+  font-size: 1.4em;
+  color: #ffda73;
+}
+.help p {
+  margin: 1em 0;
+}
+.help button {
+  padding: 0.4em 0.95em;
+  border: 2px solid #ffda73;
+  border-radius: 0.25em;
+}
+@media (aspect-ratio < 1/1) {
+  .world {
+    background-image: url('../public/static/world/forest-tall.webp');
+    --size: min(26vw, 16dvh);
+    --unit: clamp(13px, 3.55vw, 20px);
+  }
+  .gate:nth-child(odd) {
+    left: 24%;
+  }
+  .gate:nth-child(even) {
+    left: 76%;
+  }
+  .gate:nth-child(n + 3) {
+    top: 75%;
+  }
+  .profile {
+    font-size: 0.92em;
+  }
+  .tools {
+    gap: 0.4em;
+  }
+  .tools button {
+    font-size: 1.2em;
+  }
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .hints .keys {
+    display: none;
+  }
+  .hints span:nth-child(2) {
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .hints {
+    font-size: 0.95em;
+  }
+}
+@media (max-width: 380px) {
+  .world {
+    --gap: 10px;
+  }
+  .profile {
+    font-size: 0.8em;
+  }
+  .tools button {
+    font-size: 1.08em;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  .world {
+    --unit: clamp(10px, 2.9dvh, 15px);
+    --size: 17dvh;
+    --gap: 2.6dvh;
+  }
+  .gate:nth-child(odd) {
+    left: 30%;
+  }
+  .gate:nth-child(even) {
+    left: 70%;
+  }
+  .gate:nth-child(-n + 2) {
+    top: 40%;
+  }
+  .profile {
+    font-size: 0.85em;
+  }
+  .hints {
+    padding: 0.6em 1em 0.7em;
+  }
+  .label {
+    border-width: 2px;
+    padding: 0.37em 0.64em 0.4em;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .world *,
+  .world *::before {
+    animation: none !important;
+    transition: none !important;
+  }
+}

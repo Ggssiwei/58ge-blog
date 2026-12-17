@@ -1,91 +1,227 @@
-import Link from '@/components/Link'
-import Tag from '@/components/Tag'
-import siteMetadata from '@/data/siteMetadata'
-import { formatDate } from 'pliny/utils/formatDate'
-import NewsletterForm from 'pliny/ui/NewsletterForm'
+'use client'
 
-const MAX_DISPLAY = 5
+import Link from 'next/link'
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
+import headerNavLinks from '@/data/headerNavLinks'
+import { Icon, Lettering } from '@/components/world/PixelArt'
+import { useMovement } from '@/components/world/useMovement'
+import styles from './world.module.css'
 
-export default function Home({ posts }) {
+const gates = [
+  { href: '/blog', icon: 'book', color: '#69eaff', hue: 0 },
+  { href: '/projects', icon: 'folder', color: '#e2aeff', hue: 75 },
+  { href: '/tags', icon: 'tag', color: '#ffce61', hue: 201 },
+  { href: '/about', icon: 'person', color: '#6dffac', hue: -57 },
+] as const
+
+function useSounds() {
+  const [sound, setSound] = useState(false)
+  const audio = useRef<AudioContext | null>(null)
+  useEffect(
+    () => () => {
+      void audio.current?.close()
+    },
+    []
+  )
+  const chime = useCallback((notes: number[]) => {
+    const ctx = audio.current
+    if (!ctx || ctx.state === 'closed') return
+    void ctx.resume()
+    notes.forEach((note, i) => {
+      const tone = ctx.createOscillator()
+      const gain = ctx.createGain()
+      const at = ctx.currentTime + i * 0.075
+      tone.type = 'triangle'
+      tone.frequency.value = note
+      gain.gain.setValueAtTime(0.1, at)
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.19)
+      tone.connect(gain).connect(ctx.destination)
+      tone.start(at)
+      tone.stop(at + 0.2)
+    })
+  }, [])
+  function toggleSound() {
+    if (audio.current) {
+      void audio.current.close()
+      audio.current = null
+    } else {
+      audio.current = new AudioContext()
+      chime([523, 784])
+    }
+    setSound(Boolean(audio.current))
+  }
+  return { sound, toggleSound, chime }
+}
+
+export default function Main({ title }: { title: string }) {
+  const help = useRef<HTMLDialogElement>(null)
+  const { sound, toggleSound, chime } = useSounds()
+  const { map, player, marker, walk, stop } = useMovement(chime)
+  const [fullscreen, setFullscreen] = useState(false)
+  const [canExpand, setCanExpand] = useState(false)
+  useEffect(() => {
+    function sync() {
+      setFullscreen(Boolean(document.fullscreenElement))
+      setCanExpand(Boolean(document.fullscreenEnabled))
+    }
+    sync()
+    document.addEventListener('fullscreenchange', sync)
+    return () => document.removeEventListener('fullscreenchange', sync)
+  }, [])
+
   return (
-    <>
-      <div className="divide-y divide-gray-200 dark:divide-gray-700">
-        <div className="space-y-2 pt-6 pb-8 md:space-y-5">
-          <h1 className="text-3xl leading-9 font-extrabold tracking-tight text-gray-900 sm:text-4xl sm:leading-10 md:text-6xl md:leading-14 dark:text-gray-100">
-            Latest
-          </h1>
-          <p className="text-lg leading-7 text-gray-500 dark:text-gray-400">
-            {siteMetadata.description}
-          </p>
-        </div>
-        <ul className="divide-y divide-gray-200 dark:divide-gray-700">
-          {!posts.length && 'No posts found.'}
-          {posts.slice(0, MAX_DISPLAY).map((post) => {
-            const { slug, date, title, summary, tags } = post
-            return (
-              <li key={slug} className="py-12">
-                <article>
-                  <div className="space-y-2 xl:grid xl:grid-cols-4 xl:items-baseline xl:space-y-0">
-                    <dl>
-                      <dt className="sr-only">Published on</dt>
-                      <dd className="text-base leading-6 font-medium text-gray-500 dark:text-gray-400">
-                        <time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>
-                      </dd>
-                    </dl>
-                    <div className="space-y-5 xl:col-span-3">
-                      <div className="space-y-6">
-                        <div>
-                          <h2 className="text-2xl leading-8 font-bold tracking-tight">
-                            <Link
-                              href={`/blog/${slug}`}
-                              className="text-gray-900 dark:text-gray-100"
-                            >
-                              {title}
-                            </Link>
-                          </h2>
-                          <div className="flex flex-wrap">
-                            {tags.map((tag) => (
-                              <Tag key={tag} text={tag} />
-                            ))}
-                          </div>
-                        </div>
-                        <div className="prose max-w-none text-gray-500 dark:text-gray-400">
-                          {summary}
-                        </div>
-                      </div>
-                      <div className="text-base leading-6 font-medium">
-                        <Link
-                          href={`/blog/${slug}`}
-                          className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
-                          aria-label={`Read more: "${title}"`}
-                        >
-                          Read more &rarr;
-                        </Link>
-                      </div>
-                    </div>
-                  </div>
-                </article>
-              </li>
-            )
-          })}
-        </ul>
+    <div className={styles.world} ref={map}>
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="点击地图移动"
+        className={styles.terrain}
+        onClick={(event) => walk.current({ x: event.clientX, y: event.clientY })}
+      />
+
+      <div className={styles.motes} aria-hidden="true">
+        {Array.from({ length: 28 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 37) % 99) + '%',
+              top: ((i * 53) % 95) + 5 + '%',
+              animationDelay: -i * 0.79 + 's',
+              animationDuration: 4 + (i % 5) + 's',
+            }}
+          />
+        ))}
       </div>
-      {posts.length > MAX_DISPLAY && (
-        <div className="flex justify-end text-base leading-6 font-medium">
-          <Link
-            href="/blog"
-            className="text-primary-500 hover:text-primary-600 dark:hover:text-primary-400"
-            aria-label="All posts"
+
+      <nav aria-label="传送门">
+        {gates.map(({ href, icon, color, hue }) => {
+          const label = headerNavLinks.find((link) => link.href === href)!.title
+          return (
+            <Link
+              key={href}
+              href={href}
+              data-gate={href}
+              className={styles.gate}
+              style={{ '--accent': color, '--hue': hue + 'deg' } as CSSProperties}
+              onNavigate={(event) => {
+                event.preventDefault()
+                walk.current(href)
+              }}
+            >
+              <span className={styles.arch} />
+              <span className={styles.label}>
+                <Icon name={icon} />
+                <Lettering text={label} />
+              </span>
+              <span className={styles.magic} aria-hidden="true">
+                <i />
+                <i />
+                <i />
+              </span>
+            </Link>
+          )
+        })}
+      </nav>
+
+      <div ref={marker} hidden className={styles.destination} />
+      <div
+        ref={player}
+        className={styles.hero}
+        role="img"
+        aria-label="背着键盘，穿红格子衬衫和牛仔裤的冒险者"
+      >
+        <span className={styles.pointer}>
+          <Icon name="marker" />
+        </span>
+        <div className={styles.sprite}>
+          <i />
+          <i />
+          <i />
+        </div>
+      </div>
+
+      <div className={styles.profile}>
+        <div className={styles.portrait} />
+        <div>
+          <h1>
+            <Lettering text={title} />
+          </h1>
+          <div className={styles.health} aria-hidden="true">
+            <Icon name="heart" />
+            <Icon name="heart" />
+            <Icon name="heart" />
+            <span>Lv. 58</span>
+          </div>
+        </div>
+      </div>
+
+      <div className={styles.tools}>
+        <button
+          type="button"
+          title={sound ? '关闭音效' : '开启音效'}
+          aria-pressed={sound}
+          onClick={toggleSound}
+        >
+          <Icon name={sound ? 'audio' : 'mute'} />
+        </button>
+        <button
+          type="button"
+          title="操作说明"
+          onClick={() => {
+            stop.current()
+            help.current?.showModal()
+          }}
+        >
+          <Icon name="help" />
+        </button>
+        {canExpand && (
+          <button
+            type="button"
+            title={fullscreen ? '退出全屏' : '进入全屏'}
+            onClick={() =>
+              fullscreen ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+            }
           >
-            All Posts &rarr;
-          </Link>
-        </div>
-      )}
-      {siteMetadata.newsletter?.provider && (
-        <div className="flex items-center justify-center pt-4">
-          <NewsletterForm />
-        </div>
-      )}
-    </>
+            <Icon name={fullscreen ? 'shrink' : 'expand'} />
+          </button>
+        )}
+      </div>
+
+      <div className={styles.hints}>
+        <span className={styles.keys}>
+          {['W', 'A', 'S', 'D'].map((key) => (
+            <kbd key={key}>{key}</kbd>
+          ))}
+          <b>/</b>
+          {['←', '↑', '↓', '→'].map((key) => (
+            <kbd key={key}>{key}</kbd>
+          ))}
+          移动
+        </span>
+        <span>
+          <Icon name="mouse" />
+          点击移动
+        </span>
+        <span>
+          <Icon name="portal" />
+          走进传送门跳转
+        </span>
+      </div>
+
+      <dialog ref={help} className={styles.help} aria-labelledby="help-title">
+        <h2 id="help-title">探索地图</h2>
+        <p>
+          点击或轻触草地，角色会走到指定位置。也可以按住 WASD 或方向键移动，同时按两个方向就能斜走。
+        </p>
+        <p>
+          走进传送门，或直接点击门和上方的名称，就能前往对应页面。用 Tab
+          选中传送门后按回车也可以出发。
+        </p>
+        <p>在其他页面点击左上角的博客标志，即可回到这里。</p>
+        <form method="dialog">
+          <button type="submit">返回地图</button>
+        </form>
+      </dialog>
+    </div>
   )
 }

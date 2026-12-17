@@ -68,6 +68,7 @@ module.exports = () => {
     output,
     basePath,
     reactStrictMode: true,
+    devIndicators: false,
     trailingSlash: true,
     turbopack: {
       root: process.cwd(),
