@@ -1,116 +1,56 @@
 'use client'
 
-import { Dialog, DialogPanel, Transition, TransitionChild } from '@headlessui/react'
-import { disableBodyScroll, enableBodyScroll, clearAllBodyScrollLocks } from 'body-scroll-lock'
-import { Fragment, useState, useEffect, useRef } from 'react'
+import { Dialog, DialogPanel, DialogTitle } from '@headlessui/react'
+import { usePathname } from 'next/navigation'
+import { type CSSProperties, useState } from 'react'
 import Link from './Link'
-import headerNavLinks from '@/data/headerNavLinks'
+import headerNavLinks, { gates } from '@/data/headerNavLinks'
+import { Icon, Lettering } from './world/PixelArt'
 
-const MobileNav = () => {
-  const [navShow, setNavShow] = useState(false)
-  // Dialog 的 portal 在服务端是隐藏占位节点，客户端才是真正的 portal，首屏一起渲染会 hydration 失败。
-  const [mounted, setMounted] = useState(false)
-  const navRef = useRef(null)
+export function NavLinks({ close }: { close?: () => void }) {
+  const path = usePathname()
+  return (close ? headerNavLinks : gates).map(({ title, href, color, icon }) => (
+    <Link
+      key={href}
+      href={href}
+      style={{ '--accent': color } as CSSProperties}
+      aria-current={path === href || path.startsWith(href + '/') ? 'page' : undefined}
+      onClick={close}
+    >
+      <Icon name={icon} />
+      <Lettering text={title} />
+    </Link>
+  ))
+}
 
-  const onToggleNav = () => {
-    setNavShow((status) => {
-      if (status) {
-        enableBodyScroll(navRef.current)
-      } else {
-        // Prevent scrolling
-        disableBodyScroll(navRef.current)
-      }
-      return !status
-    })
-  }
-
-  useEffect(() => {
-    setMounted(true)
-  }, [])
-
-  useEffect(() => {
-    return clearAllBodyScrollLocks
-  }, [])
-
+export default function MobileNav() {
+  const [open, setOpen] = useState(false)
+  const close = () => setOpen(false)
   return (
     <>
-      <button aria-label="Toggle Menu" onClick={onToggleNav} className="sm:hidden">
-        <svg
-          xmlns="http://www.w3.org/2000/svg"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          className="hover:text-primary-500 dark:hover:text-primary-400 h-8 w-8 text-gray-900 dark:text-gray-100"
-        >
-          <path
-            fillRule="evenodd"
-            d="M3 5a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 10a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zM3 15a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1z"
-            clipRule="evenodd"
-          />
-        </svg>
+      <button
+        className="game-menu"
+        aria-label="Toggle Menu"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        <Icon name="menu" />
       </button>
-      {mounted && (
-        <Transition appear show={navShow} as={Fragment} unmount={false}>
-          <Dialog as="div" onClose={onToggleNav} unmount={false}>
-            <TransitionChild
-              as={Fragment}
-              enter="ease-out duration-300"
-              enterFrom="opacity-0"
-              enterTo="opacity-100"
-              leave="ease-in duration-200"
-              leaveFrom="opacity-100"
-              leaveTo="opacity-0"
-              unmount={false}
-            >
-              <div className="fixed inset-0 z-60 bg-black/25" />
-            </TransitionChild>
-
-            <TransitionChild
-              as={Fragment}
-              enter="transition ease-in-out duration-300 transform"
-              enterFrom="translate-x-full opacity-0"
-              enterTo="translate-x-0 opacity-95"
-              leave="transition ease-in duration-200 transform"
-              leaveFrom="translate-x-0 opacity-95"
-              leaveTo="translate-x-full opacity-0"
-              unmount={false}
-            >
-              <DialogPanel className="bg-surface/95 fixed top-0 left-0 z-70 h-full w-full duration-300 dark:bg-gray-950/98">
-                <nav
-                  ref={navRef}
-                  className="mt-8 flex h-full basis-0 flex-col items-start overflow-y-auto pt-2 pl-12 text-left"
-                >
-                  {headerNavLinks.map((link) => (
-                    <Link
-                      key={link.title}
-                      href={link.href}
-                      className="hover:text-primary-500 dark:hover:text-primary-400 mb-4 py-2 pr-4 text-2xl font-bold tracking-widest text-gray-900 outline outline-0 dark:text-gray-100"
-                      onClick={onToggleNav}
-                    >
-                      {link.title}
-                    </Link>
-                  ))}
-                </nav>
-
-                <button
-                  className="hover:text-primary-500 dark:hover:text-primary-400 fixed top-7 right-4 z-80 h-16 w-16 p-4 text-gray-900 dark:text-gray-100"
-                  aria-label="Toggle Menu"
-                  onClick={onToggleNav}
-                >
-                  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                    <path
-                      fillRule="evenodd"
-                      d="M4.293 4.293a1 1 0 011.414 0L10 8.586l4.293-4.293a1 1 0 111.414 1.414L11.414 10l4.293 4.293a1 1 0 01-1.414 1.414L10 11.414l-4.293 4.293a1 1 0 01-1.414-1.414L8.586 10 4.293 5.707a1 1 0 010-1.414z"
-                      clipRule="evenodd"
-                    />
-                  </svg>
-                </button>
-              </DialogPanel>
-            </TransitionChild>
-          </Dialog>
-        </Transition>
-      )}
+      <Dialog
+        open={open}
+        onClose={close}
+        className="fixed inset-0 z-70 overflow-auto bg-slate-950/70 p-4"
+      >
+        <DialogPanel className="game-frame game-drawer">
+          <DialogTitle className="sr-only">页面导航</DialogTitle>
+          <button aria-label="关闭菜单" onClick={close}>
+            ×
+          </button>
+          <nav className="game-links">
+            <NavLinks close={close} />
+          </nav>
+        </DialogPanel>
+      </Dialog>
     </>
   )
 }
-
-export default MobileNav

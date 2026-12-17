@@ -1,0 +1,795 @@
+/* Interior pages share the map's HUD and sit over a shaded forest. */
+.journal {
+  --ink: #10162b;
+  --text: #222942;
+  --muted: #575e6d;
+  --paper: #fffaf0;
+  --rim: #e2c697;
+  --line: #dfd4be;
+  --wash: #f6ecd6;
+  --link: #14657c;
+  --gap: clamp(16px, 2vw, 24px);
+}
+.dark .journal {
+  --text: #fff6de;
+  --muted: #c4cde2;
+  --paper: #1e253c;
+  --rim: #576682;
+  --line: #404e6a;
+  --wash: #303d57;
+  --link: #75e0f3;
+}
+.journal:not(:has(main > [data-map])) {
+  position: relative;
+  isolation: isolate;
+  width: min(1100px, 94%);
+  margin: auto;
+  padding-block: var(--gap) calc(var(--gap) + 6px);
+  color: var(--text);
+}
+.journal:not(:has(main > [data-map]))::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(#07163070, #0e2235aa),
+    url('../public/static/world/forest.webp') center/cover;
+}
+.dark .journal::before {
+  filter: brightness(0.55) saturate(0.75);
+}
+.journal :is(h1, h2, h3, h4, [id]) {
+  scroll-margin-top: 110px;
+}
+.game-frame,
+.paper {
+  border: 3px solid #10162b;
+  border-radius: 9px;
+  box-shadow:
+    inset 0 0 0 2px var(--frame, #717f9c),
+    inset 0 -6px #0c132834,
+    0 4px #10162b,
+    0 8px #09101f48;
+}
+.game-frame {
+  color: #fff8e6;
+  background: #202841;
+}
+.paper {
+  --frame: var(--rim);
+  background: var(--paper);
+  min-width: 0;
+}
+.game-bar,
+.game-brand,
+.game-hp,
+.game-tools,
+.game-links a,
+.game-footer,
+.game-footer > a:first-child,
+.journal-button,
+.chapter p,
+.reading header a,
+.byline,
+.byline > div:first-child,
+.topic-links a,
+.entries time,
+.journal-pages {
+  display: flex;
+  align-items: center;
+}
+.game-bar {
+  position: sticky;
+  z-index: 40;
+  top: 10px;
+  justify-content: space-between;
+  padding: 12px 18px 14px;
+  margin-bottom: var(--gap);
+}
+.game-brand {
+  gap: 12px;
+  font-size: 18px;
+  filter: drop-shadow(0 2px #11172a);
+}
+.game-face {
+  width: 46px;
+  aspect-ratio: 1;
+  background: #ffd887 url('../public/static/world/player.webp') center top/150% auto no-repeat;
+  border: 2px solid #0a1123;
+  border-radius: 5px;
+}
+.game-hp {
+  margin-top: 6px;
+  gap: 4px;
+  color: #ff525c;
+  font-size: 14px;
+}
+.game-hp b {
+  color: #ffda73;
+  margin-left: auto;
+  font: bold 13px monospace;
+}
+.game-links {
+  display: flex;
+  gap: 6px;
+}
+.game-links a {
+  gap: 9px;
+  padding: 10px 13px;
+  border: 2px solid transparent;
+  border-radius: 5px;
+  font-size: 16px;
+}
+.game-links a > svg:first-child {
+  color: var(--accent);
+  font-size: 19px;
+}
+.game-links a > svg:last-child {
+  transform: translateY(1px);
+}
+.game-links a[aria-current],
+.game-links a:hover {
+  border-color: var(--accent);
+  background: #121a30;
+  box-shadow: 0 2px #0a1021;
+}
+.game-tools {
+  gap: 10px;
+  font-size: 21px;
+}
+.game-tools button[aria-label] {
+  display: grid;
+  place-items: center;
+  color: #fff6de;
+  background: #303b59;
+  border: 2px solid #7785a1;
+  box-shadow: 0 3px #0c1429;
+  border-radius: 5px;
+  width: 40px;
+  height: 40px;
+}
+.game-tools [role='menu'] {
+  font-size: 15px;
+  background: #202841;
+  color: #fff8e6;
+  border: 2px solid #7c89a6;
+}
+.game-tools [role='menu'] button:hover {
+  background: #394971;
+}
+.game-tools button[aria-label]:hover,
+.game-frame:is(button):hover {
+  color: #ffda73;
+  border-color: #ffda73;
+}
+.game-bar button,
+.game-drawer button,
+.journal-button,
+.game-frame:is(button),
+#comment button {
+  cursor: pointer;
+}
+.game-tools .game-menu[aria-label] {
+  display: none;
+}
+.game-drawer {
+  position: relative;
+  padding: 25px;
+  max-width: 360px;
+  margin: 6vh auto;
+}
+.game-drawer button {
+  position: absolute;
+  right: 12px;
+  top: 5px;
+  font-size: 32px;
+}
+.game-drawer .game-links {
+  flex-direction: column;
+  margin-top: 25px;
+}
+.game-drawer .game-links a {
+  padding: 16px;
+  font-size: 20px;
+}
+.game-footer {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: var(--gap);
+  padding: 18px 24px;
+  font-size: 14px;
+  color: #c4cde2;
+}
+.game-footer > a:first-child {
+  gap: 8px;
+  color: #ffdb7b;
+  font-weight: bold;
+}
+.game-footer > a:first-child svg {
+  font-size: 20px;
+}
+.game-footer a:hover,
+.game-footer a:hover svg {
+  color: white;
+}
+.game-footer div svg {
+  color: #c4cde2;
+}
+
+/* Four rows of a single panoramic sprite sheet. */
+.chapter {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 25px 4%;
+  min-height: clamp(144px, 16vw, 180px);
+  margin-bottom: var(--gap);
+  overflow: hidden;
+  text-shadow: 0 2px 3px #0a1329;
+}
+.chapter::before {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, #07112d90, transparent 70%),
+    url('../public/static/world/chapters.webp') 80% var(--row, 0%) / max(100%, 780px) 408% no-repeat;
+}
+.chapter[data-scene='Projects'] {
+  --row: 33.5%;
+}
+.chapter[data-scene='Tags'] {
+  --row: 66.4%;
+}
+.chapter[data-scene='About'] {
+  --row: 100%;
+}
+.chapter h1 {
+  font-size: clamp(36px, 4.5vw, 56px);
+  filter: drop-shadow(0 4px #10162b);
+}
+.chapter p,
+.reading header a {
+  gap: 10px;
+  margin-top: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.chapter p svg,
+.reading header a svg {
+  font-size: 20px;
+}
+.archive {
+  display: grid;
+  grid-template-columns: 244px minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.topics {
+  position: sticky;
+  top: 110px;
+  padding: 12px;
+}
+.topics nav {
+  position: relative;
+  max-height: calc(100dvh - 170px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #637295 transparent;
+}
+.topic-links a {
+  font-weight: 600;
+  gap: 12px;
+  padding: 9px 14px;
+  border-radius: 5px;
+  line-height: 1.5;
+}
+.topic-links a span {
+  overflow-wrap: anywhere;
+}
+.topic-links b {
+  margin-left: auto;
+  font: bold 14px monospace;
+}
+.topic-links svg {
+  flex: none;
+  color: #66d6ff;
+}
+.topic-links a:nth-child(5n + 2) svg {
+  color: #dfa5ff;
+}
+.topic-links a:nth-child(5n + 3) svg {
+  color: #76e8aa;
+}
+.topic-links a:nth-child(5n + 4) svg {
+  color: #ffc363;
+}
+.topic-links a:nth-child(5n) svg {
+  color: #ff8e89;
+}
+.topics a {
+  color: #e2e8f6;
+  font-size: 15px;
+}
+.topics a:hover {
+  background: #344263;
+}
+.topics a[aria-current] {
+  background: #ffdc80;
+  color: #182038;
+  box-shadow: inset 0 -3px #d19849;
+}
+.topics a[aria-current] svg {
+  color: inherit;
+}
+.entries {
+  padding: 0 clamp(22px, 3vw, 40px);
+}
+.entries article {
+  position: relative;
+  padding: 28px 0;
+}
+.entries article + article,
+.journal-pages,
+.post-nav {
+  border-top: 2px dashed var(--line);
+}
+.entries time,
+.journal-muted,
+.entries p,
+.project-card p,
+.byline,
+.post-nav span {
+  color: var(--muted);
+}
+.entries time {
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+.entries time svg {
+  color: var(--link);
+  font-size: 16px;
+}
+.entries h2,
+.project-card h2 {
+  font-size: clamp(20px, 2vw, 25px);
+  font-weight: 750;
+  line-height: 1.45;
+  margin-top: 9px;
+}
+.entries h2 a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.entries h2 svg {
+  font-size: 18px;
+  flex: none;
+  color: var(--link);
+}
+.entries h2 a:hover,
+.project-card h2 a:hover,
+.manuscript a:not(.journal-tag):hover {
+  color: var(--link);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.entries p,
+.project-card p {
+  line-height: 1.8;
+  margin: 9px 0 14px;
+  overflow-wrap: anywhere;
+}
+.journal-tag {
+  display: inline-block;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--wash);
+  color: var(--link);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 3px 9px;
+  margin: 3px 8px 0 0;
+}
+.journal-tag::before {
+  content: '#';
+  margin-right: 3px;
+}
+.journal-tag:hover {
+  box-shadow: 0 0 0 1px currentColor;
+}
+.journal-pages {
+  justify-content: space-between;
+  padding: 24px 0 28px;
+  font-weight: bold;
+}
+.journal-pages button {
+  opacity: 0.45;
+}
+.journal-pages a:hover {
+  color: var(--link);
+}
+.topic-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  padding: clamp(20px, 3vw, 36px);
+}
+.topic-grid a {
+  background: var(--wash);
+  border: 2px solid var(--line);
+  padding: 14px;
+  box-shadow: 0 2px var(--line);
+}
+.topic-grid a:hover {
+  border-color: var(--link);
+}
+.topic-grid svg {
+  font-size: 22px;
+  stroke: #17233b;
+  stroke-width: 1.3px;
+  paint-order: stroke fill;
+  filter: drop-shadow(1px 2px #10162b);
+}
+.topic-grid b {
+  font-size: 16px;
+  color: var(--muted);
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  align-items: start;
+  padding: 22px 24px 28px;
+}
+.project-art {
+  width: 100%;
+  margin-bottom: 10px;
+  border: 2px solid var(--ink);
+  background: white;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.project-art img {
+  width: 100%;
+  aspect-ratio: 1360/900;
+  object-fit: contain;
+}
+.project-art[data-icon] {
+  background:
+    linear-gradient(#a387ff1a 1px, transparent 1px) center/24px 24px,
+    linear-gradient(90deg, #a387ff1a 1px, transparent 1px) center/24px 24px,
+    radial-gradient(ellipse at center, #645ba9, #1c2047);
+}
+.project-art[data-icon] img {
+  object-fit: scale-down;
+  filter: drop-shadow(0 6px 0 #0c143b88);
+}
+.journal :is(a, button):focus-visible {
+  outline: 3px solid #148ba3;
+  outline-offset: 3px;
+}
+.game-frame :is(a, button):focus-visible {
+  outline-color: #ffda73;
+}
+.project-card p {
+  margin-bottom: 24px;
+}
+.journal-button,
+#comment > button {
+  background: #ffda79;
+  color: #19223a;
+  border: 2px solid #131a30;
+  box-shadow:
+    inset 0 -3px #d29445,
+    0 2px #131a30;
+  border-radius: 5px;
+  padding: 10px 16px 12px;
+  gap: 10px;
+  font-weight: bold;
+  margin-top: auto;
+}
+.journal-button:hover,
+#comment > button:hover {
+  background: #ffeaac;
+}
+.biography {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 32px;
+  padding: clamp(28px, 4vw, 56px);
+}
+.author-image {
+  width: 146px;
+  height: 146px;
+  border: 3px solid var(--ink);
+  box-shadow: 0 4px var(--rim);
+  border-radius: 8px;
+}
+.biography .journal-prose {
+  border-left: 2px dashed var(--line);
+  padding: 12px 0 0 40px;
+  font-size: 18px;
+}
+.lost {
+  display: grid;
+  justify-items: center;
+  gap: 24px;
+  padding: 64px 20px;
+  background:
+    linear-gradient(#11172a90, #11172ac0),
+    url('../public/static/world/forest.webp') center/cover;
+}
+.lost h1 {
+  font-size: 78px;
+  color: #ffda73;
+}
+.lost p {
+  font-size: 20px;
+  font-weight: bold;
+}
+.reading {
+  max-width: 960px;
+  margin-inline: auto;
+}
+.reading header h1 {
+  font-size: clamp(26px, 3vw, 38px);
+  font-weight: bold;
+  line-height: 1.45;
+  max-width: 70%;
+  overflow-wrap: anywhere;
+}
+.reading header a {
+  margin: 0 0 10px;
+  color: #87efff;
+  width: fit-content;
+}
+.reading header::before {
+  background-image:
+    linear-gradient(90deg, #091633c9 30%, #07153190 65%, transparent),
+    url('../public/static/world/chapters.webp');
+}
+.manuscript {
+  padding: clamp(24px, 3.5vw, 48px) clamp(28px, 6vw, 84px);
+  overflow-wrap: anywhere;
+}
+.byline {
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  font-size: 14px;
+  border-bottom: 2px dashed var(--line);
+  padding-bottom: 24px;
+  margin-bottom: 30px;
+}
+.byline > div:not(:last-child) {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-weight: bold;
+  color: var(--text);
+}
+.byline img {
+  margin: 0;
+  width: 36px;
+  border: 1px solid var(--rim);
+  border-radius: 5px;
+}
+.journal-prose {
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.95;
+  --tw-prose-headings: var(--text);
+  --tw-prose-bold: var(--text);
+  --tw-prose-hr: var(--line);
+  --tw-prose-quotes: var(--muted);
+  --tw-prose-quote-borders: var(--rim);
+}
+.journal-prose :where(a:not(.not-prose *)),
+.journal-prose :where(code:not(pre code, .not-prose *)) {
+  color: var(--link);
+}
+.journal-prose pre {
+  border: 2px solid #11172a;
+  background: #171f34;
+}
+.journal-prose h2:not(.not-prose *) {
+  border-bottom: 2px dashed var(--line);
+  padding-bottom: 12px;
+}
+.post-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 22px;
+  padding: 26px 0;
+}
+.post-nav a {
+  font-weight: bold;
+  max-width: 48%;
+}
+.post-nav span {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 5px;
+}
+.post-nav a[rel='next'] {
+  text-align: right;
+  margin-left: auto;
+}
+#comment {
+  text-align: center;
+  padding-top: 20px;
+}
+@media (max-width: 960px) {
+  .game-bar > .game-links {
+    display: none;
+  }
+  .game-tools .game-menu[aria-label] {
+    display: grid;
+  }
+  .archive {
+    grid-template-columns: 200px minmax(0, 1fr);
+  }
+  .game-footer {
+    justify-content: center;
+  }
+  .topic-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .game-brand {
+    font-size: 16px;
+  }
+  .game-bar {
+    padding: 10px 12px 12px;
+  }
+}
+@media (max-width: 760px) {
+  .archive {
+    display: block;
+  }
+  .topics {
+    position: static;
+    margin-bottom: var(--gap);
+    padding: 8px 9px 10px;
+  }
+  .topics nav {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    gap: 4px;
+  }
+  .topics a {
+    font-size: 14px;
+    padding: 8px 10px;
+    gap: 7px;
+  }
+  .chapter::before {
+    background-size:
+      100% 100%,
+      max(100%, 630px) 408%;
+    background-image:
+      linear-gradient(90deg, #0c1635f2, #0c1535aa 30%, transparent 80%),
+      url('../public/static/world/chapters.webp');
+  }
+  .chapter {
+    padding: 20px;
+    min-height: 126px;
+  }
+  .chapter p,
+  .reading header a {
+    font-size: 14px;
+  }
+  .game-footer {
+    flex-direction: column;
+    font-size: 13px;
+    gap: 10px;
+  }
+  .biography {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .biography .journal-prose {
+    border: 0;
+    border-top: 2px dashed var(--line);
+    padding: 20px 0 0;
+  }
+  .journal-prose {
+    font-size: 16px;
+  }
+  .manuscript {
+    padding: 24px 19px;
+  }
+  .journal-prose .content-header-link {
+    margin-left: -18px;
+    padding-right: 0;
+  }
+  .reading header h1 {
+    max-width: 85%;
+  }
+  .reading header::before {
+    background-size:
+      100% 100%,
+      auto 408%;
+  }
+  .entries article {
+    padding: 22px 0;
+  }
+  .entries p {
+    font-size: 15px;
+  }
+  .topic-grid {
+    padding: 16px;
+    gap: 10px;
+  }
+  .topic-grid a {
+    padding: 10px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .topic-grid svg,
+  .topic-grid b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 520px) {
+  .game-tools {
+    gap: 6px;
+    font-size: 18px;
+  }
+  .game-tools button[aria-label] {
+    width: 34px;
+    height: 34px;
+  }
+  .game-tools button[aria-label] svg {
+    width: 20px;
+    height: 20px;
+  }
+  .game-brand {
+    font-size: 14px;
+    gap: 7px;
+  }
+  .game-face {
+    width: 37px;
+  }
+  .game-hp,
+  .game-hp b {
+    font-size: 11px;
+  }
+  .game-bar {
+    padding-inline: 9px;
+  }
+  .chapter h1 {
+    font-size: 31px;
+  }
+  .topic-grid {
+    grid-template-columns: 1fr;
+  }
+  .topic-grid a {
+    font-size: 16px;
+    padding-inline: 14px;
+  }
+  .topic-grid svg {
+    font-size: 19px;
+  }
+  .post-nav {
+    flex-direction: column;
+  }
+  .post-nav a {
+    max-width: 100%;
+  }
+}
+@media (max-width: 360px) {
+  .game-brand {
+    font-size: 12px;
+  }
+  .game-face {
+    display: none;
+  }
+}

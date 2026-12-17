@@ -1,14 +1,16 @@
 'use client'
 
+import { useEffect, useRef } from 'react'
 import { usePathname } from 'next/navigation'
-import { slug } from 'github-slugger'
 import { formatDate } from 'pliny/utils/formatDate'
-import { CoreContent } from 'pliny/utils/contentlayer'
+import type { CoreContent } from 'pliny/utils/contentlayer'
 import type { Blog } from 'contentlayer/generated'
 import Link from '@/components/Link'
 import Tag from '@/components/Tag'
+import Chapter from '@/components/world/Chapter'
+import { Topics, topicName } from '@/components/world/Topics'
+import { Icon } from '@/components/world/PixelArt'
 import siteMetadata from '@/data/siteMetadata'
-import tagData from 'app/tag-data.json'
 
 interface PaginationProps {
   totalPages: number
@@ -22,47 +24,29 @@ interface ListLayoutProps {
 }
 
 function Pagination({ totalPages, currentPage }: PaginationProps) {
-  const pathname = usePathname()
-  const segments = pathname.split('/')
-  const lastSegment = segments[segments.length - 1]
-  const basePath = pathname
-    .replace(/^\//, '') // Remove leading slash
-    .replace(/\/page\/\d+\/?$/, '') // Remove any trailing /page
-    .replace(/\/$/, '') // Remove trailing slash
-  const prevPage = currentPage - 1 > 0
-  const nextPage = currentPage + 1 <= totalPages
-
+  const base = usePathname()
+    .replace(/\/page\/\d+\/?$/, '')
+    .replace(/\/$/, '')
   return (
-    <div className="space-y-2 pt-6 pb-8 md:space-y-5">
-      <nav className="flex justify-between">
-        {!prevPage && (
-          <button className="cursor-auto disabled:opacity-50" disabled={!prevPage}>
-            Previous
-          </button>
-        )}
-        {prevPage && (
-          <Link
-            href={currentPage - 1 === 1 ? `/${basePath}/` : `/${basePath}/page/${currentPage - 1}`}
-            rel="prev"
-          >
-            Previous
-          </Link>
-        )}
-        <span>
-          {currentPage} of {totalPages}
-        </span>
-        {!nextPage && (
-          <button className="cursor-auto disabled:opacity-50" disabled={!nextPage}>
-            Next
-          </button>
-        )}
-        {nextPage && (
-          <Link href={`/${basePath}/page/${currentPage + 1}`} rel="next">
-            Next
-          </Link>
-        )}
-      </nav>
-    </div>
+    <nav className="journal-pages" aria-label="文章分页">
+      {currentPage > 1 ? (
+        <Link rel="prev" href={currentPage === 2 ? base : `${base}/page/${currentPage - 1}`}>
+          ← 上一页
+        </Link>
+      ) : (
+        <button disabled>← 上一页</button>
+      )}
+      <span>
+        {currentPage} / {totalPages}
+      </span>
+      {currentPage < totalPages ? (
+        <Link rel="next" href={`${base}/page/${currentPage + 1}`}>
+          下一页 →
+        </Link>
+      ) : (
+        <button disabled>下一页 →</button>
+      )}
+    </nav>
   )
 }
 
@@ -72,98 +56,59 @@ export default function ListLayoutWithTags({
   initialDisplayPosts = [],
   pagination,
 }: ListLayoutProps) {
-  const pathname = usePathname()
-  const tagCounts = tagData as Record<string, number>
-  const tagKeys = Object.keys(tagCounts)
-  const sortedTags = tagKeys.sort((a, b) => tagCounts[b] - tagCounts[a])
-
-  const displayPosts = initialDisplayPosts.length > 0 ? initialDisplayPosts : posts
-
+  const tag = decodeURIComponent(usePathname().split('/tags/')[1]?.split('/')[0] || '')
+  const filters = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const list = filters.current
+    const selected = list?.querySelector<HTMLElement>('[aria-current]')
+    if (!list || !selected) return
+    const reveal = () => {
+      list.scrollLeft = selected.offsetLeft - (list.clientWidth - selected.offsetWidth) / 2
+      list.scrollTop = selected.offsetTop - (list.clientHeight - selected.offsetHeight) / 2
+    }
+    const observer = new ResizeObserver(reveal)
+    observer.observe(list)
+    return () => observer.disconnect()
+  }, [tag])
+  const displayPosts = initialDisplayPosts.length ? initialDisplayPosts : posts
   return (
     <>
-      <div>
-        <div className="pt-6 pb-6">
-          <h1 className="text-3xl leading-9 font-extrabold tracking-tight text-gray-900 sm:hidden sm:text-4xl sm:leading-10 md:text-6xl md:leading-14 dark:text-gray-100">
-            {title}
-          </h1>
-        </div>
-        <div className="flex sm:space-x-24">
-          <div className="wood-box-border hidden h-full max-h-screen max-w-[280px] min-w-[280px] sm:flex">
-            <div className="flex max-h-screen w-full flex-wrap overflow-auto bg-gray-50 pt-5 dark:bg-gray-900/70">
-              <div className="px-6 py-4">
-                {pathname.startsWith('/blog') ? (
-                  <h3 className="text-primary-500 font-bold uppercase">All Posts</h3>
-                ) : (
-                  <Link
-                    href={`/blog`}
-                    className="hover:text-primary-500 dark:hover:text-primary-500 font-bold text-gray-700 uppercase dark:text-gray-300"
-                  >
-                    All Posts
-                  </Link>
-                )}
-                <ul>
-                  {sortedTags.map((t) => {
-                    return (
-                      <li key={t} className="my-3">
-                        {decodeURI(pathname.split('/tags/')[1]) === slug(t) ? (
-                          <h3 className="text-primary-500 inline px-3 py-2 text-sm font-bold uppercase">
-                            {`${t} (${tagCounts[t]})`}
-                          </h3>
-                        ) : (
-                          <Link
-                            href={`/tags/${slug(t)}`}
-                            className="hover:text-primary-500 dark:hover:text-primary-500 px-3 py-2 text-sm font-medium text-gray-500 uppercase dark:text-gray-300"
-                            aria-label={`View posts tagged ${t}`}
-                          >
-                            {`${t} (${tagCounts[t]})`}
-                          </Link>
-                        )}
-                      </li>
-                    )
-                  })}
-                </ul>
+      <Chapter name={tag ? 'Tags' : 'Blog'}>
+        {tag ? '# ' + topicName(tag, title) : '全部文章'} · {posts.length} 篇
+      </Chapter>
+      <div className="archive">
+        <aside className="game-frame topics">
+          <nav ref={filters} className="topic-links" aria-label="文章分类">
+            <Link href="/blog" aria-current={!tag ? 'page' : undefined}>
+              <Icon name="book" />
+              全部文章
+            </Link>
+            <Topics active={tag} />
+          </nav>
+        </aside>
+        <div className="paper entries">
+          {displayPosts.length === 0 && <p className="py-10">No posts found.</p>}
+          {displayPosts.map(({ path, date, title, summary, tags }) => (
+            <article key={path}>
+              <time dateTime={date} suppressHydrationWarning>
+                <Icon name="calendar" />
+                {formatDate(date, siteMetadata.locale)}
+              </time>
+              <h2>
+                <Link href={`/${path}`}>
+                  {title}
+                  <Icon name="arrow" />
+                </Link>
+              </h2>
+              <p>{summary}</p>
+              <div className="flex flex-wrap">
+                {tags?.map((tag) => (
+                  <Tag key={tag} text={tag} />
+                ))}
               </div>
-            </div>
-          </div>
-          <div>
-            <ul>
-              {displayPosts.map((post) => {
-                const { path, date, title, summary, tags } = post
-                return (
-                  <li key={path} className="py-5">
-                    <article className="flex flex-col space-y-2 xl:space-y-0">
-                      <dl>
-                        <dt className="sr-only">Published on</dt>
-                        <dd className="text-base leading-6 font-medium text-gray-500 dark:text-gray-400">
-                          <time dateTime={date} suppressHydrationWarning>
-                            {formatDate(date, siteMetadata.locale)}
-                          </time>
-                        </dd>
-                      </dl>
-                      <div className="space-y-3">
-                        <div>
-                          <h2 className="text-2xl leading-8 font-bold tracking-tight">
-                            <Link href={`/${path}`} className="text-gray-900 dark:text-gray-100">
-                              {title}
-                            </Link>
-                          </h2>
-                          <div className="flex flex-wrap">
-                            {tags?.map((tag) => <Tag key={tag} text={tag} />)}
-                          </div>
-                        </div>
-                        <div className="prose max-w-none text-gray-500 dark:text-gray-400">
-                          {summary}
-                        </div>
-                      </div>
-                    </article>
-                  </li>
-                )
-              })}
-            </ul>
-            {pagination && pagination.totalPages > 1 && (
-              <Pagination currentPage={pagination.currentPage} totalPages={pagination.totalPages} />
-            )}
-          </div>
+            </article>
+          ))}
+          {pagination && pagination.totalPages > 1 && <Pagination {...pagination} />}
         </div>
       </div>
     </>

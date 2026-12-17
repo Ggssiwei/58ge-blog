@@ -2,17 +2,10 @@
 
 import Link from 'next/link'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
-import headerNavLinks from '@/data/headerNavLinks'
+import { gates } from '@/data/headerNavLinks'
 import { Icon, Lettering } from '@/components/world/PixelArt'
 import { useMovement } from '@/components/world/useMovement'
 import styles from './world.module.css'
-
-const gates = [
-  { href: '/blog', icon: 'book', color: '#69eaff', hue: 0 },
-  { href: '/projects', icon: 'folder', color: '#e2aeff', hue: 75 },
-  { href: '/tags', icon: 'tag', color: '#ffce61', hue: 201 },
-  { href: '/about', icon: 'person', color: '#6dffac', hue: -57 },
-] as const
 
 function useSounds() {
   const [sound, setSound] = useState(false)
@@ -70,7 +63,7 @@ export default function Main({ title }: { title: string }) {
   }, [])
 
   return (
-    <div className={styles.world} ref={map}>
+    <div data-map="" className={styles.world} ref={map}>
       <button
         type="button"
         tabIndex={-1}
@@ -94,8 +87,7 @@ export default function Main({ title }: { title: string }) {
       </div>
 
       <nav aria-label="传送门">
-        {gates.map(({ href, icon, color, hue }) => {
-          const label = headerNavLinks.find((link) => link.href === href)!.title
+        {gates.map(({ href, icon, color, hue, title: label }) => {
           return (
             <Link
               key={href}

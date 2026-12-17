@@ -1,5 +1,9 @@
 // Five-column bitmap lettering for the map. Fall back to text for unknown characters.
 const glyphs: Record<string, number[]> = {
+  '0': [14, 17, 19, 21, 25, 17, 14],
+  '4': [2, 6, 10, 18, 31, 2, 2],
+  H: [17, 17, 17, 31, 17, 17, 17],
+  m: [0, 0, 26, 21, 21, 21, 21],
   '5': [31, 16, 30, 1, 1, 17, 14],
   '8': [14, 17, 17, 14, 17, 17, 14],
   G: [14, 17, 16, 23, 17, 17, 15],
@@ -51,6 +55,11 @@ export function Lettering({ text }: { text: string }) {
 }
 
 const paths = {
+  calendar: 'M3 1h2v2h6V1h2v2h2v12H1V3h2z M3 7v6h10V7z M5 9h2v2H5z M9 9h2v2H9z',
+  arrow: 'M5 2h3v2h2v2h2v4h-2v2H8v2H5v-2h2v-2h2V6H7V4H5z',
+  search:
+    'M4 1h6v1h2v2h1v6h-1v1h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-1v1H4v-1H2v-2H1V4h1V2h2z M4 4v6h6V4z',
+  menu: 'M1 2h14v2H1z M1 7h14v2H1z M1 12h14v2H1z',
   book: 'M1 2h6v1h2V2h6v11H9v1H7v-1H1z M3 4v7h4V5H6V4z M9 5v6h4V4h-3v1z',
   folder: 'M1 2h5v1h2v1h7v9H1z M3 6v5h10V6z',
   tag: 'M1 1h8v1h1v1h1v1h1v1h1v1h1v1h1v2h-1v1h-1v1h-1v1h-1v1h-1v1H9v1H7v-1H6v-1H5v-1H4v-1H3v-1H2V9H1z M4 4v3h3V4z',
