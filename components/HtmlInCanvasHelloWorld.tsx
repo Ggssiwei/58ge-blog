@@ -4,7 +4,12 @@ import { useEffect, useRef, useState } from 'react'
 
 type ApiStatus = 'checking' | 'available' | 'unavailable'
 
-type DrawElementFn = (element: Element, dx: number, dy: number) => DOMMatrix | void
+type DrawElementFn = (
+  element: Element,
+  dx: number,
+  dy: number,
+  options?: { preserveElementGeometry: boolean }
+) => DOMMatrix | void
 
 type Canvas2DWithElementDraw = CanvasRenderingContext2D & {
   drawElementImage?: DrawElementFn
@@ -14,14 +19,6 @@ type Canvas2DWithElementDraw = CanvasRenderingContext2D & {
 type CanvasWithPaint = HTMLCanvasElement & {
   onpaint: ((this: HTMLCanvasElement) => void) | null
   requestPaint?: () => void
-}
-
-function detectHtmlInCanvas() {
-  if (typeof document === 'undefined') return false
-  const probe = document.createElement('canvas')
-  const ctx = probe.getContext('2d') as Canvas2DWithElementDraw | null
-  if (!ctx) return false
-  return typeof ctx.drawElementImage === 'function' || typeof ctx.drawElement === 'function'
 }
 
 export default function HtmlInCanvasHelloWorld() {
@@ -39,19 +36,13 @@ export default function HtmlInCanvasHelloWorld() {
   speedRef.current = speed
 
   useEffect(() => {
-    const available = detectHtmlInCanvas()
-    setStatus(available ? 'available' : 'unavailable')
-    if (!available) return
-
     const canvas = canvasRef.current as CanvasWithPaint | null
     const content = contentRef.current
     const stage = stageRef.current
     if (!canvas || !content || !stage) return
 
-    canvas.setAttribute('layoutsubtree', '')
-
     const ctx = canvas.getContext('2d') as Canvas2DWithElementDraw | null
-    if (!ctx) {
+    if (!ctx || !('onpaint' in canvas) || typeof canvas.requestPaint !== 'function') {
       setStatus('unavailable')
       return
     }
@@ -61,6 +52,17 @@ export default function HtmlInCanvasHelloWorld() {
       setStatus('unavailable')
       return
     }
+
+    // Chrome 155+ requires both opt-ins. Legacy implementations use layoutsubtree.
+    const drawable = 'content' in canvas
+    if (drawable) {
+      canvas.setAttribute('content', 'drawable')
+      content.setAttribute('drawable', '')
+    } else {
+      canvas.setAttribute('layoutsubtree', '')
+    }
+    const decoration = drawable ? { preserveElementGeometry: true } : undefined
+    setStatus('available')
 
     let mouseX = 0.5
     let mouseY = 0.5
@@ -90,9 +92,10 @@ export default function HtmlInCanvasHelloWorld() {
       ctx.fillStyle = 'rgba(7, 7, 13, 0.22)'
       ctx.fillRect(0, 0, cssW, cssH)
 
-      const rect = content.getBoundingClientRect()
-      const halfW = rect.width / 2
-      const halfH = rect.height / 2
+      // The drawable API includes the previous draw transform in getBoundingClientRect().
+      const halfW = content.offsetWidth / 2
+      const halfH = content.offsetHeight / 2
+      if (!halfW || !halfH) return
       const cx = cssW / 2
       const cy = cssH / 2
       const offsetX = (mouseX - 0.5) * cssW * 0.18
@@ -113,7 +116,8 @@ export default function HtmlInCanvasHelloWorld() {
         ctx.rotate(angle + Math.PI / 2)
         ctx.scale(scale, scale)
         ctx.globalAlpha = 0.25 + depth * 0.75
-        drawElementInto(content, -halfW, -halfH)
+        if (decoration) drawElementInto(content, -halfW, -halfH, decoration)
+        else drawElementInto(content, -halfW, -halfH)
         ctx.restore()
       }
 
@@ -124,7 +128,7 @@ export default function HtmlInCanvasHelloWorld() {
       const heroTransform = drawElementInto(content, -halfW, -halfH)
       ctx.restore()
 
-      if (heroTransform) {
+      if (!drawable && heroTransform) {
         content.style.transform = heroTransform.toString()
       }
     }
